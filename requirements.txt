@@ -10,3 +10,4 @@ nltk
 torch
 transformers==4.57.1
 openai
+google-genai
