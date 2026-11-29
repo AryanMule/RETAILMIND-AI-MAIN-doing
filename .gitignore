@@ -1,17 +1,3 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
-.env
-
-# Dataset
-data/*.csv
-
-# Trained models
-models/*.pkl
-models/*.joblib
-
-
 # Python cache
 __pycache__/
 *.py[cod]
@@ -40,6 +26,9 @@ models/*.keras
 models/day13_bert_sentiment/
 models/day13_bert_ticket_routing/
 
+# Day 14 and Day 15 pretrained models
+models/day14_summarization/
+models/day15_stable_diffusion/
 
 # Generated output files
 output/*.png
@@ -52,7 +41,10 @@ output/*.mp4
 output/*.gif
 output/*.npz
 
+# Generated output directories
+output/day16_variations/
 
+vector_store/
 
 # Generated model and evaluation images
 models/confusion_matrix.png
