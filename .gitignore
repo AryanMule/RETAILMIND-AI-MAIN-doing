@@ -40,7 +40,8 @@ output/*.npz
 output/*.mp4
 output/*.gif
 output/*.npz
-
+output/day17_*.csv
+output/day17_*.wav
 # Generated output directories
 output/day16_variations/
 
