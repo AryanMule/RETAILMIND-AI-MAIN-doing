@@ -1,0 +1,1785 @@
+# RetailMind AI – Customer Churn Prediction
+
+An end-to-end Machine Learning project that predicts customer churn using customer demographics, account information, subscribed services, and billing details.
+
+The project follows a structured machine learning workflow, including Exploratory Data Analysis (EDA), data preprocessing, model training, model comparison, hyperparameter tuning, cross-validation, and model evaluation.
+
+---
+
+## Project Objectives
+
+- Analyze customer data to identify churn patterns.
+- Clean and preprocess raw customer information.
+- Build reusable preprocessing pipelines.
+- Train multiple machine learning classification models.
+- Compare models using appropriate evaluation metrics.
+- Optimize model performance using GridSearchCV.
+- Analyze bias and variance using learning curves.
+- Save trained models for future predictions.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Programming language |
+| Pandas | Data manipulation and analysis |
+| NumPy | Numerical operations |
+| Scikit-learn | Machine learning and preprocessing |
+| Matplotlib | Data visualization and learning curves |
+| Joblib | Model serialization |
+| Git & GitHub | Version control |
+
+---
+
+## Dataset Information
+
+**Dataset:** Telco Customer Churn
+
+**Source:** Kaggle – Blastchar Telco Customer Churn Dataset
+
+The dataset contains customer information from a telecommunications company.
+
+| Property | Value |
+|---|---:|
+| Total records | 7,043 |
+| Total columns | 21 |
+| Numerical features | 4 |
+| Categorical features | 15 |
+| Target variable | Churn |
+| Missing TotalCharges values after conversion | 11 |
+| Duplicate records | 0 |
+
+### Target Distribution
+
+The target variable is `Churn`.
+
+- `No` → 0
+- `Yes` → 1
+
+| Churn Status | Customers | Percentage |
+|---|---:|---:|
+| No | 5,174 | 73.46% |
+| Yes | 1,869 | 26.54% |
+
+The dataset is imbalanced, with fewer customers leaving the company than staying.
+
+Therefore, Recall is an important evaluation metric because identifying customers who may churn is a primary objective.
+
+---
+
+## Project Structure
+
+```text
+RetailMind_AI/
+│
+├── data/
+│   ├── fashion-product-images-small/
+│   │   ├── styles.csv
+│   │   └── images1/
+│   ├── Reviews.csv
+│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
+│
+├── notebooks/
+│   └── churn_analysis.py
+│
+├── src/
+│   ├── __init__.py
+│   ├── Day1_train.py
+│   ├── Day1_predict.py
+│   ├── Day2_compare_models.py
+│   ├── Day2_learning_analysis.py
+│   ├── Day3_preprocessing.py
+│   ├── Day3_tune_models.py
+│   ├── Day4_feature_engineering.py
+│   ├── Day4_feature_selection.py
+│   ├── Day4_train_ensembles.py
+│   ├── Day4_test_production_model.py
+│   ├── Day5_mnist_demo.py
+│   ├── Day5_train_ann.py
+│   ├── Day5_compare_models.py
+│   ├── Day6_cnn_image_classification.py
+│   ├── Day7_transfer_learning.py
+│   ├── Day8_explainable_vision.py
+│   ├── Day9_lstm_demand_forecasting.py
+│   ├── Day10_seq2seq_attention.py
+│   ├── Day11_gan_vae_image_augmentation.py
+│   ├── Day12_nlp_sentiment.py
+│   ├── Day13_bert_text_intelligence.py
+│
+├── models/
+│   ├── day1_logistic_regression_churn.joblib
+│   ├── day2_decision_tree_champion.joblib
+│   ├── day3_random_forest_tuned.joblib
+│   ├── day4_xgboost_ensemble.joblib
+│   ├── day5_mnist_ann.keras
+│   ├── day5_churn_ann.keras
+│   ├── day5_churn_ann_preprocessing.joblib
+│   ├── day6_fashion_cnn.keras
+│   ├── day7_mobilenetv2_transfer.keras
+│   ├── day9_lstm_demand_forecaster.keras
+│   ├── day9_sales_scaler.joblib
+│   ├── day10_seq2seq_demand_forecaster.keras
+│   ├── day12_sentiment_pipeline.joblib
+│   │
+│   ├── day13_bert_sentiment/
+│   ├── day13_bert_ticket_routing/
+│
+├── output/
+│   ├── day1_eda_summary.txt
+│   ├── day1_baseline_results.csv
+│   ├── day1_sample_prediction.csv
+│   ├── day2_model_comparison.csv
+│   ├── day2_learning_curve.png
+│   ├── day2_learning_curve_results.csv
+│   ├── day3_tuning_results.csv
+│   ├── day4_feature_engineering_preview.csv
+│   ├── day4_feature_selection_results.csv
+│   ├── day4_model_comparison.csv
+│   ├── day4_production_predictions.csv
+│   ├── day5_mnist_results.csv
+│   ├── day5_ann_training_history.npz
+│   ├── day5_ann_results.csv
+│   ├── day5_model_comparison.csv
+│   ├── day6_cnn_confusion_matrix.png
+│   ├── day7_transfer_learning_comparison.csv
+│   ├── day9_lstm_forecast_plot.png
+│   ├── day9_lstm_forecast_results.csv
+│   ├── day10_seq2seq_forecast_plot.png
+│   ├── day10_attention_weights.png
+│   ├── day11_synthetic_samples.png
+│   ├── day11_accuracy_comparison.csv
+│   ├── day12_informative_terms.csv
+│   ├── day12_metrics.txt
+│   ├── day13_sentiment_comparison.csv
+│   ├── day13_ticket_classification.csv
+│   ├── day13_metrics.txt
+│   │
+│
+├── README.md
+├── requirements.txt
+└── .gitignore
+```
+
+```
+
+```
+
+*Note: All trained model artifacts are stored in `models/` and all evaluation results, predictions, histories, and visualizations are stored in `output/`, both prefixed with the corresponding day name.*
+
+---
+
+# Day 1 – Exploratory Data Analysis and Baseline Model
+
+## 1. Exploratory Data Analysis
+
+Performed initial dataset analysis to understand:
+
+- Dataset dimensions and structure.
+- Numerical and categorical columns.
+- Missing values.
+- Duplicate records.
+- Customer churn distribution.
+- Data types and feature distributions.
+
+### Data Cleaning
+
+The `TotalCharges` column was initially stored as a string.
+
+It was converted into a numerical column using:
+
+```python
+df["TotalCharges"] = pd.to_numeric(
+    df["TotalCharges"],
+    errors="coerce"
+)
+```
+
+This conversion identified 11 missing values.
+
+The `customerID` column was excluded from model training because it is an identifier rather than a meaningful predictive feature.
+
+## 2. Data Preprocessing
+
+A reusable preprocessing pipeline was developed.
+
+### Numerical Features
+
+- SeniorCitizen
+- tenure
+- MonthlyCharges
+- TotalCharges
+
+Operations:
+
+1. Missing value imputation using median.
+2. Feature scaling using StandardScaler.
+
+### Categorical Features
+
+- gender
+- Partner
+- Dependents
+- PhoneService
+- MultipleLines
+- InternetService
+- OnlineSecurity
+- OnlineBackup
+- DeviceProtection
+- TechSupport
+- StreamingTV
+- StreamingMovies
+- Contract
+- PaperlessBilling
+- PaymentMethod
+
+Operations:
+
+1. Missing value imputation using most frequent value.
+2. One-hot encoding using OneHotEncoder.
+
+### Train-Test Split
+
+| Dataset | Records |
+|---|---:|
+| Training | 5,634 |
+| Testing | 1,409 |
+| Total | 7,043 |
+
+Configuration:
+
+```python
+train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+```
+
+Stratification preserves the approximate target-class distribution in both sets.
+
+## 3. Baseline Model – Logistic Regression
+
+A Logistic Regression classifier was trained using the shared preprocessing pipeline.
+
+### Evaluation Results
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 80.55% |
+| Precision | 65.72% |
+| Recall | 55.88% |
+| ROC-AUC | 84.19% |
+
+### Confusion Matrix
+
+```text
+[[926 109]
+ [165 209]]
+```
+
+The baseline model was saved as:
+
+```text
+models/day1_logistic_regression_churn.joblib
+```
+
+The baseline metrics were saved as:
+
+```text
+output/day1_baseline_results.csv
+```
+
+The EDA summary was saved as:
+
+```text
+output/day1_eda_summary.txt
+```
+
+## 4. Prediction Pipeline
+
+A reusable prediction function was implemented in `src/Day1_predict.py` (and sample prediction saved to `output/day1_sample_prediction.csv`).
+
+The function:
+
+- Loads the saved model.
+- Accepts customer information.
+- Predicts whether the customer is likely to churn.
+- Returns the predicted class and churn probability.
+
+Example output:
+
+```text
+Model loaded successfully!
+
+========== CUSTOMER PREDICTION ==========
+{'prediction': 'Yes', 'churn_probability': 0.6801}
+```
+
+The predicted probability is a model estimate, not a guarantee of actual customer behaviour.
+
+---
+
+# Day 2 – Model Comparison
+
+## 1. Objective
+
+The objective of Day 2 was to evaluate different classification algorithms using identical training and testing datasets.
+
+The following models were trained:
+
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Support Vector Machine (SVM)
+
+All models used the same reusable preprocessing strategy.
+
+## 2. Model Evaluation
+
+The models were evaluated using:
+
+- Accuracy
+- Precision
+- Recall
+- ROC-AUC
+- Confusion Matrix
+
+### Model Comparison
+
+| Model | Accuracy | Precision | Recall | ROC-AUC |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 80.55% | 65.72% | 55.88% | 84.19% |
+| Decision Tree | 72.89% | 48.96% | 50.53% | 65.73% |
+| Random Forest | 77.79% | 60.34% | 47.59% | 81.62% |
+| SVM | 79.13% | 64.18% | 48.40% | 79.05% |
+
+## 3. Day 2 Champion Selection
+
+Among the three newly evaluated algorithms, Decision Tree achieved the highest churn recall of 50.53%.
+
+However, Logistic Regression remained the strongest overall model compared with the Day 2 candidates, achieving 55.88% recall and 84.19% ROC-AUC.
+
+The Decision Tree comparison champion was saved as:
+
+```text
+models/day2_decision_tree_champion.joblib
+```
+
+The comparison results were saved as:
+
+```text
+output/day2_model_comparison.csv
+```
+
+---
+
+# Day 3 – Hyperparameter Tuning and Model Optimization
+
+## 1. Objective
+
+Day 3 focused on improving model performance through hyperparameter tuning and cross-validation.
+
+The main activities included:
+
+- Defining hyperparameter grids.
+- Applying GridSearchCV.
+- Performing 5-fold stratified cross-validation.
+- Comparing training and validation scores.
+- Evaluating tuned models on the holdout test set.
+- Selecting and saving a tuned champion model.
+- Analyzing bias and variance using learning curves.
+
+## 2. GridSearchCV
+
+GridSearchCV was used to find suitable hyperparameter combinations for each candidate model.
+
+Configuration:
+
+```python
+GridSearchCV(
+    estimator=pipeline,
+    param_grid=param_grid,
+    scoring="recall",
+    cv=5,
+    n_jobs=-1,
+    verbose=1,
+    return_train_score=True
+)
+```
+
+### Cross-Validation Strategy
+
+StratifiedKFold was configured with:
+
+```python
+StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=42
+)
+```
+
+Each model was trained and evaluated across five folds.
+
+Recall was selected as the primary cross-validation scoring metric because detecting customers who may churn is the main project objective.
+
+## 3. Hyperparameter Grids
+
+### Decision Tree
+
+```python
+{
+    "classifier__max_depth": [3, 5, 10, None],
+    "classifier__min_samples_split": [2, 10, 20],
+    "classifier__min_samples_leaf": [1, 5, 10]
+}
+```
+
+### Random Forest
+
+```python
+{
+    "classifier__n_estimators": [100, 200],
+    "classifier__max_depth": [5, 10, None],
+    "classifier__min_samples_leaf": [1, 5],
+    "classifier__max_features": ["sqrt"]
+}
+```
+
+### Support Vector Machine
+
+SVM used CalibratedClassifierCV with an underlying SVC estimator.
+
+```python
+{
+    "classifier__estimator__C": [0.1, 1, 10],
+    "classifier__estimator__kernel": ["linear", "rbf"],
+    "classifier__estimator__gamma": ["scale", "auto"]
+}
+```
+
+## 4. Best Hyperparameters
+
+### Decision Tree
+
+```python
+{
+    "classifier__max_depth": 5,
+    "classifier__min_samples_leaf": 10,
+    "classifier__min_samples_split": 2
+}
+```
+
+### Random Forest
+
+```python
+{
+    "classifier__max_depth": 10,
+    "classifier__max_features": "sqrt",
+    "classifier__min_samples_leaf": 5,
+    "classifier__n_estimators": 100
+}
+```
+
+### SVM
+
+```python
+{
+    "classifier__estimator__C": 0.1,
+    "classifier__estimator__gamma": "scale",
+    "classifier__estimator__kernel": "linear"
+}
+```
+
+## 5. Tuned Model Comparison
+
+| Model | Best CV Recall | Training CV Recall | Test Accuracy | Test Precision | Test Recall | Test ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| Decision Tree | 0.5144 | 0.5530 | 0.7984 | 0.6347 | **0.5668** | 0.8282 |
+| Random Forest | **0.5157** | 0.6077 | **0.8084** | **0.6793** | 0.5267 | **0.8418** |
+| SVM | 0.5144 | 0.5189 | 0.7970 | 0.6467 | 0.5187 | 0.8287 |
+
+## 6. Training vs Validation Performance
+
+Training and validation recall were compared to understand possible overfitting.
+
+| Model | Training Recall | Validation Recall | Difference |
+|---|---:|---:|---:|
+| Decision Tree | 0.5530 | 0.5144 | 0.0386 |
+| Random Forest | 0.6077 | 0.5157 | 0.0920 |
+| SVM | 0.5189 | 0.5144 | 0.0045 |
+
+### Observations
+
+- Decision Tree shows a relatively small training-validation gap.
+- Random Forest shows a larger gap, suggesting possible overfitting.
+- SVM has very similar training and validation recall, indicating more consistent but comparatively modest performance.
+
+These differences are useful indicators, but they should be interpreted together with learning curves and other evaluation metrics.
+
+## 7. Tuned Champion Model
+
+Random Forest was selected as the Day 3 tuned champion based on its highest cross-validation recall.
+
+It also achieved the highest ROC-AUC among the three tuned models.
+
+### Important Results
+
+- Best CV Recall: 51.57%
+- Test Accuracy: 80.84%
+- Test Precision: 67.93%
+- Test Recall: 52.67%
+- Test ROC-AUC: 84.18%
+
+The tuned champion was saved as:
+
+```text
+models/day3_random_forest_tuned.joblib
+```
+
+The tuning results were exported to:
+
+```text
+output/day3_tuning_results.csv
+```
+
+**Metric-specific observation:** Decision Tree achieved the highest holdout test recall (56.68%), while Random Forest achieved the highest cross-validation recall and test ROC-AUC. The selected champion is based on cross-validation performance, not on having the highest score for every metric.
+
+---
+
+## 8. Learning Curve and Bias-Variance Analysis
+
+The learning curve is used to understand how model performance changes as the training dataset size increases.
+
+It compares:
+
+- Training Recall
+- Validation Recall
+
+The analysis is implemented in:
+
+```text
+src/Day2_learning_analysis.py
+```
+
+The script uses Scikit-learn's `learning_curve()` function on `models/day3_random_forest_tuned.joblib` and generates a visualization.
+
+### Learning Curve Interpretation
+
+| Observation | Possible Interpretation |
+|---|---|
+| High training score, low validation score | Overfitting / high variance |
+| Low training score, low validation score | Underfitting / high bias |
+| Both scores improve as data increases | More data may help |
+| Both scores stabilize close together | Model performance may have converged |
+
+### Learning Curve Results
+
+| Training Size | Training Recall | Validation Recall |
+|---:|---:|---:|
+| 450 | 0.6918 | 0.4963 |
+| 1,352 | 0.6410 | 0.4809 |
+| 2,253 | 0.6388 | 0.5124 |
+| 3,154 | 0.6454 | 0.5351 |
+| 4,507 | 0.6080 | 0.5151 |
+
+Generated outputs:
+
+```text
+output/day2_learning_curve.png
+output/day2_learning_curve_results.csv
+```
+
+---
+## Day 4 – Feature Engineering and Ensemble Learning
+
+## 1. Feature Engineering
+
+Implemented a reusable Scikit-learn transformer named `CustomerFeatureEngineer`.
+
+Six new features were created:
+
+| Feature | Description |
+|---|---|
+| tenure_group | Groups customers by tenure |
+| avg_monthly_charge | Average historical monthly charge |
+| num_services | Number of subscribed services |
+| is_month_to_month | Identifies monthly contracts |
+| has_support_service | Identifies support/security subscriptions |
+| has_online_service | Identifies internet subscribers |
+
+The original dataset contained 19 features. After feature engineering, it contained 25 features.
+
+## 2. Feature Selection
+
+Used Scikit-learn's `SelectKBest` with `f_classif` to select informative features.
+
+| Property | Result |
+|---|---:|
+| Original transformed features | 53 |
+| Selected features | 20 |
+| Feature reduction | 62.26% |
+
+### Performance Comparison
+
+| Metric | Without Selection | With Selection |
+|---|---:|---:|
+| Accuracy | 79.91% | 80.06% |
+| Precision | 65.12% | 65.98% |
+| Recall | 52.41% | 51.34% |
+| ROC-AUC | 84.16% | 83.69% |
+
+### Observation
+
+Feature selection slightly improved accuracy and precision but reduced recall and ROC-AUC.
+
+Since churn detection is the primary objective, all 53 transformed features were retained for ensemble training.
+
+## 3. Ensemble Learning
+
+Implemented and compared two ensemble algorithms:
+
+- Random Forest – Bagging
+- XGBoost – Gradient Boosting
+
+Both models used the same training and testing split, along with the engineered features and preprocessing pipeline.
+
+Class imbalance was addressed using:
+- `class_weight="balanced"` in Random Forest.
+- `scale_pos_weight` in XGBoost.
+
+The calculated XGBoost positive-class weight was approximately 2.77.
+
+### Ensemble Model Comparison
+
+| Metric | Random Forest | XGBoost |
+|---|---:|---:|
+| Accuracy | 75.94% | 75.87% |
+| Precision | 53.18% | 53.06% |
+| Recall | 78.34% | 78.88% |
+| F1 Score | 63.35% | 63.44% |
+| ROC-AUC | 84.14% | 84.42% |
+
+# 4. Day 4 Champion Model
+
+**Selected model: XGBoost**
+
+XGBoost was selected because it achieved the highest recall, F1-score, and ROC-AUC among the two Day 4 ensemble candidates.
+
+### Final Metrics
+
+- Accuracy: 75.87%
+- Precision: 53.06%
+- Recall: 78.88%
+- F1 Score: 63.44%
+- ROC-AUC: 84.42%
+
+The complete trained pipeline was saved as:
+
+`models/day4_xgboost_ensemble.joblib`
+
+Comparison, feature engineering preview, and feature selection results were saved to:
+- `output/day4_feature_engineering_preview.csv`
+- `output/day4_feature_selection_results.csv`
+- `output/day4_model_comparison.csv`
+
+# 5. Production Model Verification
+
+Loaded `models/day4_xgboost_ensemble.joblib` and generated predictions for five customer records (saved to `output/day4_production_predictions.csv`).
+
+| Customer | Prediction | Churn Probability |
+|---|---|---:|
+| 1 | No | 2.09% |
+| 2 | Yes | 94.56% |
+| 3 | No | 25.12% |
+| 4 | Yes | 56.77% |
+| 5 | No | 1.63% |
+
+The saved model successfully loaded and generated predictions using the complete preprocessing and feature-engineering pipeline.
+
+## 6. Day 4 Conclusion
+
+Day 4 introduced domain-based feature engineering, feature selection experiments, and ensemble learning.
+
+XGBoost achieved the highest churn recall among the Day 4 ensemble candidates, reaching 78.88%.
+
+The model is saved as a reusable pipeline for subsequent prediction and deployment work.
+
+## Day 5 - Neural Networks and Deep Learning
+
+### 1. MNIST Neural Network Demo (`src/Day5_mnist_demo.py`)
+- Loaded the MNIST handwritten digit dataset.
+- Normalized image pixel values.
+- Built a neural network using Keras Sequential API (`Flatten -> Dense(128, relu) -> Dense(64, relu) -> Dense(10, softmax)`).
+- Trained with `EarlyStopping` and evaluated on 10,000 test images.
+- Achieved **97.29% test accuracy** (`test_loss = 0.0902`).
+
+### 2. Customer Churn ANN (`src/Day5_train_ann.py`)
+- Reused Day 4 `CustomerFeatureEngineer` and Day 3 preprocessing (`53` processed features).
+- Built an ANN using TensorFlow/Keras (`Dense(128, relu) -> Dropout(0.3) -> Dense(64, relu) -> Dropout(0.2) -> Dense(32, relu) -> Dense(1, sigmoid)`).
+- Used Binary Crossentropy loss, Adam (`lr=0.001`), `EarlyStopping(patience=5)`, and balanced class weights (`0: 0.6806`, `1: 1.8843`).
+- Test evaluation: Accuracy `72.53%`, Precision `48.93%`, Recall `79.14%`, F1 Score `60.47%`, ROC-AUC `83.11%`.
+
+### 3. Model Comparison (`src/Day5_compare_models.py`)
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Day 4 XGBoost | 75.87% | 53.06% | 78.88% | 63.44% | 84.42% |
+| Day 5 ANN | 72.53% | 48.93% | **79.14%** | 60.47% | 83.11% |
+
+- **Best Model by Recall:** Day 5 ANN (`79.14%` Recall).
+
+### 4. Saved Models and Outputs
+- Models (`models/`):
+  - `models/day5_mnist_ann.keras`
+  - `models/day5_churn_ann.keras`
+  - `models/day5_churn_ann_preprocessing.joblib`
+- Outputs (`output/`):
+  - `output/day5_mnist_results.csv`
+  - `output/day5_ann_training_history.npz`
+  - `output/day5_ann_results.csv`
+  - `output/day5_model_comparison.csv`
+
+---
+
+## Day 6 – CNN – Image Classification
+
+> [!NOTE]
+> **Lightweight CPU Configuration:** Because the current laptop hardware configuration is CPU-only with limited compute resources, the script uses lightweight parameters (`max_samples=2000` product images at `96x96` RGB, compact `16 -> 32 -> 32` Conv2D filters, and `5` epochs; `5,000` train / `1,000` test Fashion-MNIST samples for `3` epochs).
+
+### 1. Objective
+Add a computer vision module to auto-categorize retail product images (`masterCategory`) from the catalog.
+
+### 2. What Was Implemented (`src/Day6_cnn_image_classification.py`)
+1. **Fashion-MNIST Prototype (`run_fashion_mnist_prototype`):** Built and validated a lightweight CNN (`Conv2D -> MaxPooling2D -> Dropout -> Flatten -> Dense`) on `keras.datasets.fashion_mnist` (`5,000` train / `1,000` test, `28x28` grayscale, 10 classes, `3` epochs).
+2. **Fashion Product Images Pipeline (`load_fashion_product_data`):** Loaded `2,000` product images and `masterCategory` labels (`['Accessories', 'Apparel', 'Footwear', 'Free Items', 'Personal Care']`) from `data/fashion-product-images-small/styles.csv` and `images/` using `tf.data.Dataset` (`96x96` RGB, normalized to `[0, 1]`, 80/20 split → `1,600` train / `400` validation) with Keras augmentation (`RandomFlip("horizontal")`, `RandomRotation(0.1)`).
+3. **CNN Architecture (`build_cnn`):**
+   - `Conv2D(16, 3x3, relu) -> MaxPooling2D(2x2) -> Dropout(0.25)`
+   - `Conv2D(32, 3x3, relu) -> MaxPooling2D(2x2) -> Dropout(0.25)`
+   - `Conv2D(32, 3x3, relu) -> MaxPooling2D(2x2) -> Dropout(0.25)`
+   - `Flatten -> Dense(64, relu) -> Dropout(0.4) -> Dense(5, softmax)`
+   - Compiled with `adam` optimizer and `sparse_categorical_crossentropy` loss.
+4. **Confusion Matrix Evaluation:** Computed `tf.math.confusion_matrix` on the 400 validation samples and saved the plot to `output/day6_cnn_confusion_matrix.png`.
+5. **Model Export:** Saved the trained catalog classifier to `models/day6_fashion_cnn.keras`.
+
+### 3. Technologies & Libraries Used
+- **TensorFlow / Keras** (`Sequential`, `Conv2D`, `MaxPooling2D`, `Dropout`, `Flatten`, `Dense`, `RandomFlip`, `RandomRotation`, `tf.data.Dataset`, `tf.math.confusion_matrix`)
+- **Fashion-MNIST** (`keras.datasets.fashion_mnist`) & **Fashion Product Images** (`data/fashion-product-images-small`)
+- **NumPy & Matplotlib** (array preparation and confusion matrix visualization)
+
+### 4. Results
+| Stage | Dataset / Split | Loss | Accuracy |
+|---|---|---:|---:|
+| Prototype CNN | Fashion-MNIST (`5,000` train / `1,000` test, 3 epochs) | `0.7232` | **74.30%** |
+| Catalog CNN | Fashion Product Images (`1,600` train / `400` val, 5 epochs) | `0.5256` | **79.25%** |
+
+- **Validation Confusion Matrix (`['Accessories', 'Apparel', 'Footwear', 'Free Items', 'Personal Care']`):**
+
+```text
+[[ 62  11  32   0   2]
+ [ 10 153  10   0   2]
+ [  8   0  90   0   0]
+ [  0   1   1   0   0]
+ [  4   0   2   0  12]]
+```
+
+- **Observation:** `Apparel` (`153` correct) and `Footwear` (`90` correct) classified strongly, while `Accessories` showed some confusion with `Footwear` (`32` misclassified) and `Apparel` (`11`), and the rare `Free Items` class (2 validation samples) was not predicted.
+- **Saved Model & Output:**
+  - Model: `models/day6_fashion_cnn.keras`
+  - Output: `output/day6_cnn_confusion_matrix.png`
+
+---
+
+## Day 7 – Transfer Learning – RetailMind Vision Upgrade
+
+> [!NOTE]
+> **Lightweight CPU Configuration:** Trained using the same lightweight `2,000`-image (`96x96` RGB) subset and `MobileNetV2` width multiplier `alpha=0.35` (`5` epochs) so it runs cleanly on CPU-only laptop hardware.
+
+### 1. Objective
+Upgrade the Day 6 product image classifier using **transfer learning** (`MobileNetV2`) to achieve higher accuracy with less training.
+
+### 2. What Was Implemented (`src/Day7_transfer_learning.py`)
+1. **Pretrained Backbone (`build_transfer_model`):** Loaded `keras.applications.MobileNetV2` (`alpha=0.35`, `weights="imagenet"`, `include_top=False`) and froze the base (`base_model.trainable = False`).
+2. **Classification Head:** Rescaled inputs from `[0, 1]` to `[-1, 1]`, passed through the frozen backbone, and added `GlobalAveragePooling2D -> Dropout(0.2) -> Dense(5, softmax)`. Compiled with `adam` and `sparse_categorical_crossentropy`, training only the classification head for `5` epochs.
+3. **Comparison with Day 6 CNN:** Loaded `models/day6_fashion_cnn.keras` and evaluated both models on the exact same 400-image validation split, saving the comparison to `output/day7_transfer_learning_comparison.csv`.
+4. **Model Export:** Saved the upgraded vision classifier to `models/day7_mobilenetv2_transfer.keras`.
+
+### 3. Technologies & Libraries Used
+- **TensorFlow / Keras** (`keras.applications.MobileNetV2`, `GlobalAveragePooling2D`, `Rescaling`, `Dropout`, `Dense`, `keras.Model`)
+- **Dataset:** `data/fashion-product-images-small` (`styles.csv` + `images/`, reused via `load_fashion_product_data`)
+
+### 4. Results
+| Model | Validation Loss | Validation Accuracy |
+|---|---:|---:|
+| Day 6 From-Scratch CNN | `0.5256` | `79.25%` |
+| Day 7 MobileNetV2 Transfer Learning (`alpha=0.35`) | **`0.1582`** | **`95.25%`** |
+
+- **Conclusion:** Replacing the from-scratch CNN with a frozen pretrained `MobileNetV2` backbone improved validation accuracy from **79.25% to 95.25% (+16.00%)** and reduced validation loss from `0.5256` to `0.1582` in just 5 epochs on the exact same split.
+- **Saved Model & Output:**
+  - Model: `models/day7_mobilenetv2_transfer.keras`
+  - Output: `output/day7_transfer_learning_comparison.csv`
+
+---
+
+## Day 8 – Explainable Vision (Grad-CAM)
+
+> [!NOTE]
+> **Execution Note:** This script was **not executed locally** (`output/day8_gradcam_explanations.png` was not generated locally) per laptop resource constraints. No new model is trained on Day 8; the script is provided in `src/Day8_explainable_vision.py` and verified for syntax.
+
+### 1. Objective
+Make the RetailMind vision classifier **explainable** by highlighting which parts of a product image drive each category prediction.
+
+### 2. What Was Implemented (`src/Day8_explainable_vision.py`)
+1. **Reuse Day 7 Classifier:** Loads `models/day7_mobilenetv2_transfer.keras` directly without training a new model.
+2. **Grad-CAM Heatmap (`compute_gradcam`):** Uses `tf.GradientTape` to compute class-score gradients with respect to the last `Conv2D` feature map inside the `MobileNetV2` backbone and produces a normalized activation heatmap.
+3. **Matplotlib Overlay:** Alpha-blends the Grad-CAM heatmap (`cmap="jet"`, `alpha=0.45`) over sample product images and saves the result to `output/day8_gradcam_explanations.png`.
+4. **Unified Explainable Function (`explain_product_image`):** Combines image loading, prediction, confidence score, and resized Grad-CAM heatmap behind one simple reusable function.
+
+### 3. Technologies & Libraries Used
+- **TensorFlow / Keras** (`tf.GradientTape`, `keras.models.load_model`, `keras.utils.load_img`)
+- **Matplotlib & NumPy** (heatmap resizing and alpha-blend overlay visualization)
+- **Model & Dataset:** Reuses `models/day7_mobilenetv2_transfer.keras` and `data/fashion-product-images-small/images/`
+
+### 4. Expected Results (Not Executed Locally)
+- Generates a multi-panel visual explanation (`output/day8_gradcam_explanations.png`) showing each product image overlaid with its Grad-CAM attention heatmap, predicted `masterCategory`, and confidence score (e.g., highlighting shirt fabric/silhouette for `Apparel`, shoe shape for `Footwear`, or dial/strap regions for `Accessories`).
+
+
+
+
+## Day 9 – RNN / LSTM – Demand Forecasting
+
+> [!NOTE]
+> **Lightweight CPU Configuration:** This implementation uses a lightweight LSTM architecture with 32 LSTM units, 104 weeks of synthetic sales data, a look-back window of 8 weeks, and 30 training epochs. The configuration is designed to run on CPU-only laptop hardware without requiring a GPU.
+
+### 1. Objective
+
+Introduce time series forecasting into RetailMind AI by implementing a Recurrent Neural Network (RNN) using **Long Short-Term Memory (LSTM)**.
+
+The objective is to forecast weekly product/store demand using historical sales patterns to support inventory planning and demand estimation.
+
+The model learns from previous sales observations and predicts the sales value for the upcoming week.
+
+### 2. Dataset Information
+
+**Dataset:** Rossmann Store Sales (Kaggle)
+
+**Dataset Source:** Kaggle – Rossmann Store Sales
+
+The original Rossmann dataset was not downloaded for this implementation. Therefore, synthetic weekly sales data was generated to demonstrate the complete LSTM forecasting workflow.
+
+The generated data simulates common retail sales patterns using three components:
+
+- **Trend:** Gradual increase in sales over time.
+- **Seasonality:** Yearly seasonal fluctuations.
+- **Noise:** Random variations in weekly sales.
+
+### Synthetic Dataset Configuration
+
+| Property | Value |
+|---|---:|
+| Total observations | 104 weeks |
+| Time period | 2 years |
+| Start date | January 2022 |
+| Frequency | Weekly |
+| Target variable | Sales |
+| Look-back window | 8 weeks |
+| Training samples | 84 |
+| Testing samples | 12 |
+| Prediction horizon | 1 week |
+
+The synthetic sales data was generated using:
+
+- Upward trend from 5,000 to 7,000.
+- Yearly seasonal variation using a sine function with an amplitude of 1,500.
+- Random noise with a standard deviation of 300.
+
+**Important:** These are synthetic sales observations, not actual Rossmann store sales records.
+
+### 3. Data Preprocessing and Sequence Generation
+
+The generated sales data was converted into a time series using the Date column as the DataFrame index.
+
+The following preprocessing operations were performed:
+
+1. Generated weekly sales observations.
+2. Applied MinMaxScaler to normalize sales values between 0 and 1.
+3. Created supervised learning sequences using a sliding window.
+4. Reshaped the input data into the required LSTM format.
+5. Divided the sequences into training and testing datasets.
+
+**Look-back Window:**
+
+The model uses the previous 8 weeks of sales data to predict sales for the next week.
+
+For example:
+
+| Input (Previous 8 Weeks) | Target |
+|---|---|
+| Week 1–8 | Week 9 |
+| Week 2–9 | Week 10 |
+| Week 3–10 | Week 11 |
+| ... | ... |
+| Week 96–103 | Week 104 |
+
+The resulting dataset contains:
+
+- Total sequences: 96
+- Training sequences: 84
+- Testing sequences: 12
+
+**LSTM Input Shape:**
+
+`(samples, timesteps, features)`
+
+`(96, 8, 1)`
+
+Where:
+- Samples represent the number of training sequences.
+- Timesteps represent the previous 8 weeks.
+- Features represent one sales variable.
+
+### 4. Train-Test Split
+
+The last 12 weeks were reserved for testing to evaluate the model on future observations.
+
+| Dataset | Samples |
+|---|---:|
+| Training | 84 |
+| Testing | 12 |
+| Total | 96 |
+
+The split preserves chronological order rather than randomly shuffling time series observations.
+
+### 5. LSTM Model Architecture
+
+A lightweight Sequential LSTM model was implemented using TensorFlow/Keras.
+
+**Architecture:**
+
+`Input (8 Timesteps, 1 Feature) → LSTM(32) → Dense(1)`
+
+| Layer | Configuration | Purpose |
+|---|---|---|
+| Input | 8 timesteps, 1 feature | Receives historical sales sequences |
+| LSTM | 32 units | Learns temporal patterns and dependencies |
+| Dense | 1 neuron | Predicts next week's sales |
+
+**Model Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Architecture | Sequential LSTM |
+| LSTM Units | 32 |
+| Optimizer | Adam |
+| Loss Function | Mean Squared Error (MSE) |
+| Epochs | 30 |
+| Batch Size | 8 |
+| Validation Split | 10% |
+
+The LSTM layer learns patterns from historical sales observations and passes its learned representation to the Dense output layer, which generates the next-period sales prediction.
+
+### 6. Model Training
+
+The model was trained using the 84 training sequences.
+
+During training:
+
+- Adam optimizer updates model weights.
+- Mean Squared Error measures prediction errors.
+- Validation data monitors performance on unseen training sequences.
+- Training runs for a maximum of 30 epochs.
+
+The model learns temporal relationships between historical weekly sales values.
+
+### 7. Model Evaluation
+
+After training, predictions were generated for the 12 testing sequences.
+
+The predicted values were initially in the normalized range of 0 to 1.
+
+The inverse transformation using MinMaxScaler converted predictions back into the original sales scale.
+
+Two evaluation metrics were calculated:
+
+**Mean Absolute Error (MAE)**
+
+MAE measures the average absolute difference between actual and predicted sales.
+
+**Root Mean Squared Error (RMSE)**
+
+RMSE measures the square root of the average squared prediction errors. It gives greater weight to larger prediction errors.
+
+| Metric | Purpose |
+|---|---|
+| MAE | Measures average absolute prediction error |
+| RMSE | Penalizes larger prediction errors more heavily |
+
+Both metrics are expressed in the original sales units.
+
+### 8. Actual vs Predicted Visualization
+
+Matplotlib was used to generate a two-panel visualization.
+
+**Panel 1 – Weekly Sales Distribution**
+
+- Displays the complete 104-week synthetic sales series.
+- Highlights the final 12-week testing period.
+- Shows the overall sales trend and seasonal fluctuations.
+
+**Panel 2 – Forecast vs Actual**
+
+- Displays actual sales for the testing period.
+- Displays LSTM-predicted sales.
+- Shows MAE and RMSE in the chart title.
+- Helps visualize how closely predictions follow actual sales.
+
+The generated visualization is saved as:
+
+`output/day9_lstm_forecast_plot.png`
+
+### 9. Model Export
+
+The trained LSTM forecasting model was saved using the Keras model format.
+
+**Saved Model:**
+
+`models/day9_lstm_demand_forecaster.keras`
+
+The saved model can be loaded later using Keras for future demand forecasting experiments.
+
+**Important:** The current implementation saves the trained LSTM model. The MinMaxScaler is not separately serialized, so it must also be saved and reused in a production forecasting pipeline to ensure new input data is scaled consistently.
+
+### 10. Technologies and Libraries Used
+
+- **TensorFlow / Keras:** LSTM model implementation and training.
+- **Pandas:** Weekly time series data generation and manipulation.
+- **NumPy:** Numerical operations and sequence generation.
+- **Scikit-learn:** MinMaxScaler, MAE, and MSE calculations.
+- **Matplotlib:** Actual vs predicted sales visualization.
+
+### 11. Generated Models and Outputs
+
+**Models (`models/`):**
+
+- `models/day9_lstm_demand_forecaster.keras`
+
+**Outputs (`output/`):**
+
+- `output/day9_lstm_forecast_plot.png`
+
+### 12. Day 9 Conclusion
+
+Day 9 introduced Recurrent Neural Networks and LSTM-based time series forecasting into RetailMind AI.
+
+A synthetic weekly retail sales dataset was generated to demonstrate how historical sales observations can be used to forecast future demand.
+
+The implementation covered:
+
+- Synthetic time series data generation.
+- Weekly sales sequence preparation.
+- MinMax scaling and supervised window generation.
+- LSTM architecture development.
+- Model training and evaluation.
+- MAE and RMSE calculation.
+- Actual vs predicted sales visualization.
+- Saving the trained forecasting model.
+
+The trained LSTM model provides a foundation for future demand forecasting and inventory planning modules.
+
+**Execution Note:** The Rossmann dataset was not used in this implementation. The results demonstrate the LSTM workflow on synthetic data and should not be interpreted as real-world retail forecasting performance.
+
+
+
+## Day 10 – Seq2Seq & Attention Forecasting
+
+> [!NOTE]
+> **Lightweight CPU Configuration:** This implementation uses a lightweight Sequence-to-Sequence architecture with an LSTM encoder containing 32 units, an additive Bahdanau Attention mechanism, and a four-week forecasting horizon. The model uses 8 weeks of historical sales data and trains for 50 epochs.
+
+### 1. Objective
+
+Upgrade the RetailMind AI demand forecasting module by implementing a **Sequence-to-Sequence (Seq2Seq) model with an Attention Mechanism**.
+
+Unlike Day 9, which predicts only the next week's sales, Day 10 introduces multi-step forecasting by predicting the next four weeks of sales simultaneously.
+
+The primary objectives are:
+
+- Forecast demand for multiple future weeks.
+- Implement an encoder-decoder forecasting architecture.
+- Introduce an attention mechanism to identify relevant historical information.
+- Compare multi-step forecasting performance against the Day 9 single-step LSTM.
+- Visualize attention weights to understand historical information importance.
+- Upgrade the demand forecasting module for future inventory and procurement planning.
+
+### 2. Dataset Information
+
+**Dataset:** Synthetic Rossmann-style Weekly Store Sales Data
+
+**Dataset Source:** Same synthetic sales dataset generated in Day 9.
+
+The original Rossmann Store Sales dataset was not downloaded. Therefore, the same synthetic sales generation strategy from Day 9 was reused.
+
+The dataset simulates retail sales patterns using:
+
+- **Trend:** Gradual upward sales movement.
+- **Seasonality:** Yearly seasonal fluctuations.
+- **Noise:** Random variations in weekly sales.
+
+### Synthetic Dataset Configuration
+
+| Property | Value |
+|---|---:|
+| Total observations | 104 weeks |
+| Time period | 2 years |
+| Frequency | Weekly |
+| Target variable | Sales |
+| Encoder input length | 8 weeks |
+| Decoder output length | 4 weeks |
+| Total supervised samples | 93 |
+| Training samples | 83 |
+| Testing samples | 10 |
+| Prediction horizon | 4 weeks |
+
+**Important:** The model uses synthetic sales observations rather than actual Rossmann sales records.
+
+### 3. Data Preprocessing and Sequence Generation
+
+The synthetic sales data was regenerated using the same approach as Day 9.
+
+The following preprocessing operations were performed:
+
+1. Generated 104 weeks of synthetic sales data.
+2. Applied MinMaxScaler to normalize sales values between 0 and 1.
+3. Created encoder input sequences using a sliding window.
+4. Created decoder target sequences containing the next four weeks.
+5. Reshaped encoder inputs into the required LSTM format.
+6. Divided the sequences into training and testing datasets.
+
+### Encoder and Decoder Sequence Generation
+
+The Seq2Seq architecture uses two different sequence lengths:
+
+**Encoder Input:**
+
+The encoder receives the previous 8 weeks of sales data.
+
+**Decoder Output:**
+
+The decoder predicts sales for the next 4 weeks.
+
+Example:
+
+| Encoder Input | Decoder Target |
+|---|---|
+| Week 1–8 | Week 9–12 |
+| Week 2–9 | Week 10–13 |
+| Week 3–10 | Week 11–14 |
+| ... | ... |
+| Week 89–96 | Week 97–100 |
+
+The resulting dataset contains:
+
+- Total sequences: 93
+- Training sequences: 83
+- Testing sequences: 10
+
+**Input and Output Shapes:**
+
+Encoder input:
+
+`(93, 8, 1)`
+
+Decoder target:
+
+`(93, 4)`
+
+Where:
+
+- 93 represents the total supervised samples.
+- 8 represents the historical timesteps.
+- 1 represents the sales feature.
+- 4 represents the future weeks to forecast.
+
+### 4. Train-Test Split
+
+The last 10 supervised samples were reserved for testing.
+
+| Dataset | Samples |
+|---|---:|
+| Training | 83 |
+| Testing | 10 |
+| Total | 93 |
+
+The split preserves the chronological order of the generated sequences.
+
+### 5. Seq2Seq Model Architecture
+
+A Sequence-to-Sequence forecasting architecture was implemented using the TensorFlow/Keras Functional API.
+
+The architecture consists of:
+
+1. Encoder LSTM
+2. Bahdanau Attention
+3. Decoder Hidden Layer
+4. Multi-step Dense Output Layer
+
+**Architecture:**
+
+`Input → Encoder LSTM(32) → Bahdanau Attention → Dense(64, ReLU) → Dense(4)`
+
+| Component | Configuration | Purpose |
+|---|---|---|
+| Encoder Input | 8 timesteps, 1 feature | Receives historical sales data |
+| Encoder LSTM | 32 units, return_sequences=True | Extracts temporal information from historical sales |
+| Attention | Bahdanau Attention, 16 units | Assigns weights to encoder timesteps |
+| Context Vector | Weighted encoder representation | Combines historical information |
+| Decoder Hidden | Dense(64, ReLU) | Learns forecasting representation |
+| Decoder Output | Dense(4) | Predicts the next four weeks |
+
+### 6. Attention Mechanism – Bahdanau Attention
+
+An additive attention mechanism based on Bahdanau Attention was implemented as a custom Keras layer.
+
+The attention mechanism helps the model assign different importance weights to the historical encoder timesteps.
+
+Instead of treating all historical weeks equally, the model calculates attention scores and converts them into normalized attention weights using Softmax.
+
+**Attention Workflow:**
+
+1. Encoder LSTM generates hidden representations for all 8 historical weeks.
+2. A Dense layer transforms the encoder representations.
+3. Tanh activation is applied.
+4. Another Dense layer generates attention scores.
+5. Softmax converts scores into attention weights.
+6. The weighted encoder representations are combined to generate a context vector.
+
+The context vector is passed to the decoder layers to generate four future sales predictions.
+
+**Attention Output:**
+
+`Attention Weights Shape: (batch_size, 8)`
+
+The attention weights indicate the relative importance assigned to each historical timestep by the implemented attention layer.
+
+### 7. Model Training
+
+The Seq2Seq model was trained using the following configuration:
+
+| Parameter | Value |
+|---|---|
+| Architecture | Seq2Seq with Attention |
+| Encoder LSTM Units | 32 |
+| Attention Units | 16 |
+| Decoder Hidden Units | 64 |
+| Output Neurons | 4 |
+| Optimizer | Adam |
+| Loss Function | Mean Squared Error (MSE) |
+| Epochs | 50 |
+| Batch Size | 8 |
+| Validation Split | 10% |
+
+The model was trained using the encoder sequences as input and the next four weeks of sales as target output.
+
+### 8. Model Evaluation
+
+After training, predictions were generated for the 10 testing samples.
+
+Each testing sample produces four future sales predictions.
+
+The predicted and actual values were converted back into their original sales scale using the inverse transformation of MinMaxScaler.
+
+Two evaluation metrics were calculated:
+
+**Mean Absolute Error (MAE)**
+
+Measures the average absolute difference between actual and predicted sales.
+
+**Root Mean Squared Error (RMSE)**
+
+Measures the square root of the average squared prediction errors, penalizing larger prediction errors more heavily.
+
+| Metric | Purpose |
+|---|---|
+| MAE | Measures average absolute prediction error |
+| RMSE | Measures larger prediction errors more heavily |
+
+Both metrics are calculated across all 40 forecast values (10 test samples × 4 future weeks).
+
+### 9. Comparison with Day 9 LSTM
+
+The Day 10 multi-step forecasting model was compared against the Day 9 single-step LSTM model.
+
+For comparison, a separate single-step LSTM model was trained using the same generated sales data and an 8-week look-back window.
+
+| Property | Day 9 | Day 10 |
+|---|---|---|
+| Architecture | LSTM | Seq2Seq with Attention |
+| Historical Input | 8 weeks | 8 weeks |
+| Forecast Horizon | 1 week | 4 weeks |
+| LSTM Units | 32 | 32 |
+| Training Epochs | 30 | 50 |
+| Evaluation Metric | MAE | MAE and RMSE |
+| Output | Single future value | Four future values |
+
+**Important:** Day 9 MAE is calculated for one-step forecasting, whereas Day 10 MAE is calculated across four forecast horizons. These metrics provide context about the respective forecasting tasks but are not a perfectly equivalent model comparison.
+
+### 10. Forecast Visualization
+
+Matplotlib was used to generate two visualizations.
+
+**A. Multi-Step Forecast Comparison**
+
+The forecast visualization displays:
+
+- Actual sales for the first future week.
+- Predicted sales for the first future week.
+- Actual sales for the fourth future week.
+- Predicted sales for the fourth future week.
+- MAE displayed in the chart title.
+
+The visualization helps understand how closely the model follows actual sales across different forecast horizons.
+
+Generated file:
+
+`output/day10_seq2seq_forecast_plot.png`
+
+**B. Attention Weights Heatmap**
+
+An attention heatmap was generated using the attention weights from the first five testing samples.
+
+The heatmap visualizes the importance assigned to each of the eight historical weeks.
+
+| Heatmap Element | Description |
+|---|---|
+| Rows | First five testing samples |
+| Columns | Eight historical weeks |
+| Cell Values | Attention weights |
+| Color Intensity | Relative attention weight |
+
+The x-axis represents historical weeks:
+
+- w-8: Oldest historical week.
+- w-1: Most recent historical week.
+
+The heatmap helps visualize how the attention layer distributes importance across historical sales observations.
+
+Generated file:
+
+`output/day10_attention_weights.png`
+
+### 11. Model Export
+
+The trained Seq2Seq forecasting model was saved using the Keras model format.
+
+**Saved Model:**
+
+`models/day10_seq2seq_demand_forecaster.keras`
+
+The saved model exposes both:
+
+- Multi-week sales predictions.
+- Attention weights.
+
+The exported model can be reused for future multi-week demand forecasting experiments.
+
+**Important:** The current implementation does not separately save the MinMaxScaler. For future predictions, the same fitted scaler must be preserved and reused to maintain consistent preprocessing.
+
+### 12. Technologies and Libraries Used
+
+- **TensorFlow / Keras:** Seq2Seq architecture, LSTM and custom attention layer.
+- **NumPy:** Numerical operations and sequence generation.
+- **Scikit-learn:** MinMaxScaler, MAE and MSE calculations.
+- **Matplotlib:** Forecast visualization and attention heatmap.
+- **Seaborn (Optional):** Attention heatmap visualization when installed.
+
+### 13. Generated Models and Outputs
+
+**Models (`models/`):**
+
+- `models/day10_seq2seq_demand_forecaster.keras`
+
+**Outputs (`output/`):**
+
+- `output/day10_seq2seq_forecast_plot.png`
+- `output/day10_attention_weights.png`
+
+### 14. Day 10 Conclusion
+
+Day 10 upgraded the RetailMind AI demand forecasting module from single-step forecasting to multi-step forecasting using a Sequence-to-Sequence architecture with Bahdanau Attention.
+
+The implementation covered:
+
+- Synthetic weekly sales data generation.
+- Encoder-decoder sequence preparation.
+- Multi-step demand forecasting.
+- Custom Bahdanau Attention implementation.
+- LSTM-based Seq2Seq model development.
+- Training and evaluation using MAE and RMSE.
+- Comparison against Day 9 single-step LSTM.
+- Attention weight visualization.
+- Saving the trained multi-step forecasting model.
+
+The new forecasting architecture provides the ability to generate four-week demand forecasts from eight weeks of historical sales observations.
+
+This functionality establishes a foundation for future inventory planning, stock replenishment, and procurement decision-support modules.
+
+**Execution Note:** The original Rossmann dataset was not used. The implementation uses synthetic sales data generated with the same methodology as Day 9. The results should therefore be interpreted as a demonstration of Seq2Seq and attention-based forecasting rather than real-world retail forecasting performance.
+
+
+
+## Day 11 – GANs & VAEs: Image Augmentation
+
+### Objective
+Generate synthetic product images using a Variational Autoencoder (VAE) to address under-represented product categories and evaluate their impact on classification accuracy.
+
+### Dataset
+- **Fashion Product Images:** `data/fashion-product-images-small/`
+- Uses `styles.csv` and the corresponding product images.
+- Images are resized to 32 × 32 pixels and normalized to the range [0, 1].
+
+### Implementation
+
+1. **Rare Category Identification:** Analyzes image counts across `articleType` categories and identifies the least represented category. If fewer than 5 images are available, it switches to another category with at least 5 images.
+2. **VAE Architecture:** Implements an Encoder and Decoder using convolutional layers, a 16-dimensional latent space, and the reparameterization trick.
+3. **Synthetic Image Generation:** Trains the VAE for 30 epochs and generates 16 synthetic product images.
+4. **CNN Comparison:** Trains two simple CNN classifiers:
+   - Baseline CNN using the original training images.
+   - Augmented CNN using original images along with generated synthetic images.
+5. **Evaluation:** Compares per-class accuracy between both classifiers and saves the results in CSV format.
+
+### Technologies Used
+- Python
+- TensorFlow / Keras
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+- Pillow (PIL)
+
+### Outputs
+
+| File | Description |
+|---|---|
+| `output/day11_synthetic_samples.png` | Grid of 16 generated images |
+| `output/day11_accuracy_comparison.csv` | Baseline vs. augmented per-class accuracy |
+
+### Key Learning Outcomes
+- Understanding Variational Autoencoders (VAEs).
+- Learning latent space sampling and image reconstruction.
+- Generating synthetic images for data augmentation.
+- Comparing classification performance before and after augmentation.
+
+**Note:** This implementation uses a VAE; GAN architecture is not implemented.
+
+
+## Day 12 – NLP & Classical Text Processing
+
+### Objective
+Build a sentiment analysis pipeline for Amazon product reviews using classical Natural Language Processing (NLP) techniques and Machine Learning.
+
+### Dataset
+- **Amazon Fine Food Reviews:** `data/Reviews.csv`
+- Uses review text and ratings to identify positive and negative sentiments.
+- Ratings 1–2 are classified as Negative, ratings 4–5 as Positive, and neutral 3-star reviews are excluded.
+- Uses up to 15,000 reviews per sentiment for manageable training.
+
+### Implementation
+
+1. **Text Preprocessing:** Converts text to lowercase, tokenizes words, removes non-alphabetic characters and English stopwords using NLTK.
+2. **TF-IDF Vectorization:** Converts cleaned review text into numerical features using TF-IDF with unigrams and bigrams.
+3. **Sentiment Classification:** Trains a Logistic Regression classifier to predict positive and negative reviews.
+4. **Model Evaluation:** Evaluates performance using accuracy, precision, recall, F1-score and confusion matrix.
+5. **Informative Terms:** Extracts the top 20 terms associated with positive and negative sentiments using classifier coefficients.
+6. **Model Persistence:** Saves the complete TF-IDF and Logistic Regression pipeline using Joblib for future predictions.
+
+### Technologies Used
+- Python
+- NLTK
+- Scikit-learn
+- Pandas
+- NumPy
+- Joblib
+
+### Outputs
+
+| File | Description |
+|---|---|
+| `models/day12_sentiment_pipeline.joblib` | Saved TF-IDF and Logistic Regression pipeline |
+| `output/day12_informative_terms.csv` | Top positive and negative sentiment terms |
+| `output/day12_metrics.txt` | Model evaluation results |
+
+### Key Learning Outcomes
+- Understanding NLP preprocessing and text tokenization.
+- Working with stopword removal and TF-IDF vectorization.
+- Building sentiment classifiers using Logistic Regression.
+- Evaluating text classification models.
+- Saving complete ML pipelines for future use.
+
+**Note:** This implementation uses classical NLP techniques and Logistic Regression. BERT and transformer-based models are not implemented in this increment.
+
+
+## Day 13 – BERT & Transformer-Based Text Intelligence
+
+### Objective
+Implement transformer-based text classification using BERT for sentiment analysis and automated support-ticket routing. Compare the BERT sentiment model with the classical TF-IDF and Logistic Regression model developed on Day 12.
+
+### Dataset
+- **Dataset:** Amazon Product Reviews (`data/Reviews.csv`)
+- Reused the dataset from Day 12.
+- Positive reviews: Score 4–5.
+- Negative reviews: Score 1–2.
+- Neutral reviews (Score 3) were excluded.
+- Used a balanced sample of up to 200 reviews per sentiment class, resulting in a maximum of 400 reviews for CPU-friendly training.
+
+### Implementation
+
+**1. BERT Tokenization**
+- Used the pretrained `bert-base-uncased` tokenizer.
+- Converted review text into token IDs and attention masks.
+- Maximum sequence length: 64 tokens.
+- Used padding and truncation to maintain consistent input dimensions.
+
+**2. BERT Sentiment Classification**
+- Loaded the pretrained `bert-base-uncased` model.
+- Added a two-class classification head for Positive and Negative sentiment.
+- Used an 80:20 training and testing split.
+- Froze the pretrained BERT base layers and trained only the classification head to reduce CPU training requirements.
+- Trained for 1 epoch with a batch size of 4.
+
+**3. Comparison with Day 12**
+- Loaded the saved Day 12 TF-IDF and Logistic Regression pipeline.
+- Evaluated both models using the same test reviews.
+- Compared their sentiment classification accuracy.
+
+**4. Support-Ticket Classification**
+- Created four support-ticket categories using keyword-based rules:
+  - Delivery
+  - Refund_Payment
+  - Product_Issue
+  - General
+- Reused the sentiment-trained BERT backbone.
+- Replaced the two-class output layer with a four-class classification head.
+- Trained the ticket classification head using the same small dataset and CPU-friendly settings.
+
+**5. Model Evaluation and Saving**
+- Calculated overall accuracy and individual class accuracy.
+- Saved both BERT models and their tokenizer files.
+- Exported sentiment comparison and ticket classification results.
+
+### Technologies Used
+- Python
+- PyTorch
+- Hugging Face Transformers
+- BERT (`bert-base-uncased`)
+- Pandas
+- NLTK
+- Scikit-learn
+- Joblib
+
+### Model Configuration
+
+| Parameter | Value |
+|---|---|
+| Pretrained Model | bert-base-uncased |
+| Training Device | CPU |
+| Maximum Reviews | 400 |
+| Maximum Sequence Length | 64 |
+| Batch Size | 4 |
+| Epochs | 1 |
+| Train-Test Split | 80:20 |
+| BERT Base Layers | Frozen |
+| Sentiment Classes | 2 |
+| Ticket Categories | 4 |
+
+### Results
+
+**Sentiment Model**
+- Training completed successfully.
+- Training loss recorded: **0.7454**.
+- The trained sentiment model was saved successfully.
+
+**Model Comparison**
+- Compared Day 12 TF-IDF + Logistic Regression against Day 13 BERT.
+- Final accuracy values are available in the generated comparison CSV.
+
+**Ticket Classification**
+- Implemented four-category support-ticket classification.
+- Final ticket-routing accuracy and individual class accuracies are available in the generated evaluation files after successful execution.
+
+### Generated Files
+
+**Models (`models/`)**
+- `day13_bert_sentiment/` – Saved BERT sentiment classification model and tokenizer.
+- `day13_bert_ticket_routing/` – Saved BERT support-ticket classification model and tokenizer.
+
+**Outputs (`output/`)**
+- `day13_sentiment_comparison.csv` – Accuracy comparison between Day 12 and Day 13 sentiment models.
+- `day13_ticket_classification.csv` – Individual ticket-category accuracy.
+- `day13_metrics.txt` – Overall sentiment and ticket-routing evaluation metrics.
+
+### Key Learning Outcomes
+- Understanding pretrained transformer models and BERT architecture.
+- Working with tokenization, input IDs and attention masks.
+- Using transfer learning for text classification.
+- Understanding feature extraction by freezing pretrained model layers.
+- Comparing classical NLP techniques with transformer-based models.
+- Building multi-class text classification for support-ticket routing.
+- Saving and reusing pretrained models using Hugging Face.
+
+### Limitations
+- Training was restricted to a small dataset because the system does not have a GPU.
+- The BERT backbone was frozen; this implementation uses feature extraction rather than full BERT fine-tuning.
+- Support-ticket categories were generated using keyword-based rules rather than manually labelled support-ticket data. Therefore, ticket-routing results should be treated as experimental.
+- Only one training epoch was used to keep CPU execution manageable.
+- Accuracy improvements are not guaranteed with this small dataset.
+
+**Note:** This implementation uses BERT for both sentiment analysis and ticket classification. The Day 12 classical NLP pipeline was retained as the baseline for comparison.
+
+
+# Installation and Execution
+
+## 1. Clone the Repository
+
+```bash
+git clone url
+
+cd RetailMind_AI
+```
+
+## 2. Create Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+## 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+## 4. Dataset Setup
+
+Place the Kaggle dataset inside:
+
+```text
+data/WA_Fn-UseC_-Telco-Customer-Churn.csv
+```
+
+## 5. Run Exploratory Data Analysis
+
+```bash
+python notebooks/churn_analysis.py
+```
+
+## 6. Run Baseline Model
+
+```bash
+python src/Day1_train.py
+```
+
+## 7. Run Prediction
+
+```bash
+python src/Day1_predict.py
+```
+
+## 8. Compare Models
+
+```bash
+python src/Day2_compare_models.py
+```
+
+## 9. Run Hyperparameter Tuning
+
+```bash
+python src/Day3_tune_models.py
+```
+
+## 10. Run Learning Curve Analysis
+
+```bash
+python src/Day2_learning_analysis.py
+```
+
+## 11. Run Feature Engineering, Selection & Ensembles (Day 4)
+
+```bash
+python src/Day4_feature_engineering.py
+python src/Day4_feature_selection.py
+python src/Day4_train_ensembles.py
+python src/Day4_test_production_model.py
+```
+
+## 12. Run Neural Networks & Comparison (Day 5)
+
+```bash
+python src/Day5_mnist_demo.py
+python src/Day5_train_ann.py
+python src/Day5_compare_models.py
+```
+
+## 13. Run CNN Image Classification (Day 6)
+
+```bash
+python src/Day6_cnn_image_classification.py
+```
+
+## 14. Run Transfer Learning Vision Classifier (Day 7)
+
+```bash
+python src/Day7_transfer_learning.py
+```
+
+## 15. Run Explainable Vision / Grad-CAM (Day 8)
+
+```bash
+python src/Day8_explainable_vision.py
+```
+
+---
+
+# Project Progress
+
+| Day | Activities | Status |
+|---|---|---|
+| Day 1 | EDA, preprocessing, Logistic Regression baseline, prediction pipeline | Completed |
+| Day 2 | Decision Tree, Random Forest, SVM model comparison, learning curve analysis | Completed |
+| Day 3 | Reusable preprocessing, GridSearchCV hyperparameter tuning, champion selection | Completed |
+| Day 4 | Feature engineering, feature selection, Random Forest & XGBoost ensembles | Completed |
+| Day 5 | MNIST ANN demo, Churn ANN training, XGBoost vs ANN comparison | Completed |
+| Day 6 | Lightweight CNN image classification & augmentation pipeline (`79.25%` val accuracy) | Completed |
+| Day 7 | Lightweight MobileNetV2 transfer learning & Day 6 CNN comparison (`95.25%` val accuracy) | Completed |
+| Day 8 | Grad-CAM explainability module reusing Day 7 MobileNetV2 model | Code Completed (Not Run Locally) |
+
+---
+
+## Future Enhancements
+
+- Experiment with additional classification algorithms.
+- Improve churn recall through class weighting and threshold optimization.
+- Perform feature importance analysis.
+- Experiment with ensemble learning.
+- Build a REST API using FastAPI.
+- Develop a customer churn prediction dashboard.
+- Monitor model performance and data drift.
+
+---
+
+## Author
+
+**ARYAN MULE**
+
+
+---
+
+*RetailMind AI – Turning customer data into actionable churn predictions.*

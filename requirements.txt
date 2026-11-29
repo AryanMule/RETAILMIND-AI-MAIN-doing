@@ -6,3 +6,6 @@ numpy
 xgboost
 tensorflow
 pillow
+nltk
+torch
+transformers==4.57.1
