@@ -12,6 +12,7 @@ venv/
 
 # Dataset files
 data/*.csv
+data/*.xlsx
 
 # Image dataset
 data/fashion-product-images-small/

@@ -24,3 +24,5 @@ langchain-google-genai
 rank_bm25 
 sentence-transformers 
 ragas==0.4.3
+openpyxl
+langgraph
